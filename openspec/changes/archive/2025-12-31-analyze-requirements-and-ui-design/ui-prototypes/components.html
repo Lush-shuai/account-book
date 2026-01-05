@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记账小程序组件规范</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        h2 {
+            color: #3B82F6;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #3B82F6;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #333;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .color-item {
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .color-code {
+            font-size: 12px;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        .font-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .font-table th,
+        .font-table td {
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .font-table th {
+            background: #f9f9f9;
+            font-weight: bold;
+        }
+
+        .spacing-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .spacing-item {
+            text-align: center;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        .spacing-box {
+            background: #3B82F6;
+            margin-bottom: 10px;
+            border-radius: 2px;
+        }
+
+        .component-demo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #3B82F6;
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #FA5151;
+            color: #fff;
+        }
+
+        .btn-lg {
+            padding: 15px 30px;
+            font-size: 16px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            width: 300px;
+        }
+
+        .input-demo {
+            width: 300px;
+        }
+
+        .input-demo input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .input-demo input:focus {
+            outline: none;
+            border-color: #3B82F6;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .tag-success {
+            background: #e8f8f0;
+            color: #3B82F6;
+        }
+
+        .tag-warning {
+            background: #fff7e6;
+            color: #FA5151;
+        }
+
+        .tag-info {
+            background: #e6f7ff;
+            color: #10AEFF;
+        }
+
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .icon-item {
+            text-align: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .icon-item span {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .icon-item small {
+            font-size: 10px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>记账小程序 UI 组件规范</h1>
+
+        <div class="section">
+            <h2>🎨 颜色系统</h2>
+            <p>统一的色彩规范，保证界面视觉一致性</p>
+
+            <h3>主色调</h3>
+            <div class="color-grid">
+                <div class="color-item" style="background: #3B82F6;">
+                    天蓝色
+                    <div class="color-code">#3B82F6</div>
+                </div>
+                <div class="color-item" style="background: #2563EB;">
+                    深蓝色
+                    <div class="color-code">#2563EB</div>
+                </div>
+            </div>
+
+            <h3>功能色</h3>
+            <div class="color-grid">
+                <div class="color-item" style="background: #FA5151;">
+                    收入
+                    <div class="color-code">#FA5151</div>
+                </div>
+                <div class="color-item" style="background: #10AEFF;">
+                    支出
+                    <div class="color-code">#10AEFF</div>
+                </div>
+                <div class="color-item" style="background: #FFA502;">
+                    警告
+                    <div class="color-code">#FFA502</div>
+                </div>
+                <div class="color-item" style="background: #2ED573;">
+                    成功
+                    <div class="color-code">#2ED573</div>
+                </div>
+            </div>
+
+            <h3>中性色</h3>
+            <div class="color-grid">
+                <div class="color-item" style="background: #333333; color: #fff;">
+                    文字主色
+                    <div class="color-code">#333333</div>
+                </div>
+                <div class="color-item" style="background: #666666; color: #fff;">
+                    文字辅色
+                    <div class="color-code">#666666</div>
+                </div>
+                <div class="color-item" style="background: #999999; color: #fff;">
+                    占位符
+                    <div class="color-code">#999999</div>
+                </div>
+                <div class="color-item" style="background: #F7F7F7; color: #333;">
+                    背景色
+                    <div class="color-code">#F7F7F7</div>
+                </div>
+                <div class="color-item" style="background: #E5E5E5; color: #333;">
+                    边框色
+                    <div class="color-code">#E5E5E5</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📝 字体系统</h2>
+            <table class="font-table">
+                <thead>
+                    <tr>
+                        <th>类型</th>
+                        <th>字号</th>
+                        <th>字重</th>
+                        <th>使用场景</th>
+                        <th>示例</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>标题1</td>
+                        <td>24px</td>
+                        <td>Bold (700)</td>
+                        <td>页面标题</td>
+                        <td style="font-size: 24px; font-weight: bold;">首页</td>
+                    </tr>
+                    <tr>
+                        <td>标题2</td>
+                        <td>18px</td>
+                        <td>Semibold (600)</td>
+                        <td>卡片标题</td>
+                        <td style="font-size: 18px; font-weight: 600;">收支概览</td>
+                    </tr>
+                    <tr>
+                        <td>正文</td>
+                        <td>14px</td>
+                        <td>Regular (400)</td>
+                        <td>主要内容</td>
+                        <td style="font-size: 14px;">这是一段正文文字</td>
+                    </tr>
+                    <tr>
+                        <td>辅助文字</td>
+                        <td>12px</td>
+                        <td>Regular (400)</td>
+                        <td>提示信息</td>
+                        <td style="font-size: 12px;">辅助说明文字</td>
+                    </tr>
+                    <tr>
+                        <td>金额</td>
+                        <td>28px</td>
+                        <td>Bold (700)</td>
+                        <td>金额显示</td>
+                        <td style="font-size: 28px; font-weight: bold;">¥1,234.56</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>📏 间距系统</h2>
+            <div class="spacing-grid">
+                <div class="spacing-item">
+                    <div class="spacing-box" style="height: 4px; width: 20px;"></div>
+                    <div>XS</div>
+                    <div>4px</div>
+                </div>
+                <div class="spacing-item">
+                    <div class="spacing-box" style="height: 8px; width: 30px;"></div>
+                    <div>SM</div>
+                    <div>8px</div>
+                </div>
+                <div class="spacing-item">
+                    <div class="spacing-box" style="height: 16px; width: 40px;"></div>
+                    <div>MD</div>
+                    <div>16px</div>
+                </div>
+                <div class="spacing-item">
+                    <div class="spacing-box" style="height: 24px; width: 50px;"></div>
+                    <div>LG</div>
+                    <div>24px</div>
+                </div>
+                <div class="spacing-item">
+                    <div class="spacing-box" style="height: 32px; width: 60px;"></div>
+                    <div>XL</div>
+                    <div>32px</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔘 圆角系统</h2>
+            <div class="component-demo">
+                <div style="padding: 20px 30px; background: #3B82F6; color: #fff; border-radius: 4px;">
+                    Small - 4px
+                </div>
+                <div style="padding: 20px 30px; background: #3B82F6; color: #fff; border-radius: 8px;">
+                    Medium - 8px
+                </div>
+                <div style="padding: 20px 30px; background: #3B82F6; color: #fff; border-radius: 16px;">
+                    Large - 16px
+                </div>
+                <div style="padding: 20px 30px; background: #3B82F6; color: #fff; border-radius: 50%;">
+                    Circle
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🖱️ 按钮组件</h2>
+            <div class="component-demo">
+                <button class="btn btn-primary">主要按钮</button>
+                <button class="btn btn-secondary">次要按钮</button>
+                <button class="btn btn-danger">危险按钮</button>
+                <button class="btn btn-primary btn-lg">大按钮</button>
+                <button class="btn btn-primary btn-sm">小按钮</button>
+                <button class="btn btn-secondary" style="opacity: 0.5;">禁用按钮</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📦 卡片组件</h2>
+            <div class="component-demo">
+                <div class="card">
+                    <h3 style="margin-top: 0;">卡片标题</h3>
+                    <p>这是卡片的内容区域，可以放置各种信息。</p>
+                    <p style="color: #999; font-size: 12px;">2024-12-31</p>
+                </div>
+                <div class="card">
+                    <h3 style="margin-top: 0;">收支概览</h3>
+                    <div style="display: flex; justify-content: space-between; margin: 20px 0;">
+                        <div style="text-align: center;">
+                            <div style="color: #FA5151; font-size: 24px; font-weight: bold;">¥12,580</div>
+                            <div style="font-size: 12px; color: #999;">收入</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="color: #333; font-size: 24px; font-weight: bold;">¥8,650</div>
+                            <div style="font-size: 12px; color: #999;">支出</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📥 输入框组件</h2>
+            <div class="input-demo">
+                <input type="text" placeholder="普通输入框">
+                <input type="text" placeholder="金额输入" value="¥1,234.56">
+                <input type="text" placeholder="搜索框" disabled>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🏷️ 标签组件</h2>
+            <div>
+                <span class="tag tag-success">成功</span>
+                <span class="tag tag-warning">警告</span>
+                <span class="tag tag-info">信息</span>
+                <span class="tag" style="background: #f0f0f0; color: #666;">默认</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎯 图标组件</h2>
+            <div class="icon-grid">
+                <div class="icon-item">
+                    <span>🍔</span>
+                    <small>餐饮</small>
+                </div>
+                <div class="icon-item">
+                    <span>🚇</span>
+                    <small>交通</small>
+                </div>
+                <div class="icon-item">
+                    <span>🛒</span>
+                    <small>购物</small>
+                </div>
+                <div class="icon-item">
+                    <span>🎮</span>
+                    <small>娱乐</small>
+                </div>
+                <div class="icon-item">
+                    <span>💊</span>
+                    <small>医疗</small>
+                </div>
+                <div class="icon-item">
+                    <span>📚</span>
+                    <small>教育</small>
+                </div>
+                <div class="icon-item">
+                    <span>🏠</span>
+                    <small>住房</small>
+                </div>
+                <div class="icon-item">
+                    <span>💰</span>
+                    <small>收入</small>
+                </div>
+                <div class="icon-item">
+                    <span>💳</span>
+                    <small>银行卡</small>
+                </div>
+                <div class="icon-item">
+                    <span>📱</span>
+                    <small>手机</small>
+                </div>
+                <div class="icon-item">
+                    <span>💳</span>
+                    <small>信用卡</small>
+                </div>
+                <div class="icon-item">
+                    <span>💵</span>
+                    <small>现金</small>
+                </div>
+                <div class="icon-item">
+                    <span>🔔</span>
+                    <small>提醒</small>
+                </div>
+                <div class="icon-item">
+                    <span>⚙️</span>
+                    <small>设置</small>
+                </div>
+                <div class="icon-item">
+                    <span>📊</span>
+                    <small>统计</small>
+                </div>
+                <div class="icon-item">
+                    <span>☁️</span>
+                    <small>备份</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 图表组件</h2>
+            <div class="component-demo">
+                <div class="card">
+                    <h3>柱状图示例</h3>
+                    <div style="display: flex; align-items: flex-end; height: 150px; gap: 10px; margin-top: 20px;">
+                        <div style="flex: 1; background: #3B82F6; border-radius: 4px 4px 0 0; height: 40%;"></div>
+                        <div style="flex: 1; background: #3B82F6; border-radius: 4px 4px 0 0; height: 60%;"></div>
+                        <div style="flex: 1; background: #3B82F6; border-radius: 4px 4px 0 0; height: 80%;"></div>
+                        <div style="flex: 1; background: #3B82F6; border-radius: 4px 4px 0 0; height: 50%;"></div>
+                        <div style="flex: 1; background: #FA5151; border-radius: 4px 4px 0 0; height: 70%;"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>进度条示例</h3>
+                    <div style="margin-top: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>餐饮</span>
+                            <span>75%</span>
+                        </div>
+                        <div style="height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                            <div style="width: 75%; height: 100%; background: #3B82F6;"></div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>交通</span>
+                            <span>45%</span>
+                        </div>
+                        <div style="height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                            <div style="width: 45%; height: 100%; background: #10AEFF;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎨 分类颜色规范</h2>
+            <div class="color-grid">
+                <div class="color-item" style="background: #FF6B6B;">
+                    餐饮
+                    <div class="color-code">#FF6B6B</div>
+                </div>
+                <div class="color-item" style="background: #4ECDC4;">
+                    交通
+                    <div class="color-code">#4ECDC4</div>
+                </div>
+                <div class="color-item" style="background: #45B7D1;">
+                    购物
+                    <div class="color-code">#45B7D1</div>
+                </div>
+                <div class="color-item" style="background: #96CEB4;">
+                    娱乐
+                    <div class="color-code">#96CEB4</div>
+                </div>
+                <div class="color-item" style="background: #FFEAA7;">
+                    医疗
+                    <div class="color-code">#FFEAA7</div>
+                </div>
+                <div class="color-item" style="background: #DDA0DD;">
+                    教育
+                    <div class="color-code">#DDA0DD</div>
+                </div>
+                <div class="color-item" style="background: #98D8C8;">
+                    住房
+                    <div class="color-code">#98D8C8</div>
+                </div>
+                <div class="color-item" style="background: #F7DC6F;">
+                    其他
+                    <div class="color-code">#F7DC6F</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

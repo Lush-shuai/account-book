@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记账小程序UI原型</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .screens {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            background: #fff;
+            border-radius: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        .phone-notch {
+            width: 150px;
+            height: 30px;
+            background: #000;
+            border-radius: 0 0 20px 20px;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+        }
+
+        .screen-content {
+            height: 100%;
+            padding-top: 44px;
+            padding-bottom: 83px;
+            overflow-y: auto;
+            background: #f7f7f7;
+        }
+
+        /* 底部导航栏 */
+        .tabbar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 83px;
+            background: #fff;
+            border-top: 1px solid #e5e5e5;
+            display: flex;
+            padding-top: 10px;
+        }
+
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 0;
+        }
+
+        .tab-item.active {
+            color: #3B82F6;
+        }
+
+        .tab-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 2px;
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        .tab-item.active .tab-icon {
+            background: #3B82F6;
+        }
+
+        .tab-text {
+            font-size: 10px;
+            color: #999;
+        }
+
+        .tab-item.active .tab-text {
+            color: #3B82F6;
+        }
+
+        /* 顶部导航 */
+        .nav-bar {
+            height: 44px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #e5e5e5;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+        }
+
+        .nav-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* 首页样式 */
+        .summary-card {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            padding: 30px 20px;
+            color: #fff;
+            margin: 15px;
+            border-radius: 12px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .summary-balance {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .month-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background: #fff;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .month-text {
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0 10px;
+        }
+
+        .transaction-list {
+            padding: 10px 15px;
+        }
+
+        .transaction-date {
+            font-size: 12px;
+            color: #999;
+            padding: 10px 0 5px;
+        }
+
+        .transaction-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #10AEFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 20px;
+            margin-right: 12px;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-title {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .transaction-account {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .transaction-amount {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .transaction-amount.income {
+            color: #FA5151;
+        }
+
+        .transaction-amount.expense {
+            color: #333;
+        }
+
+        .fab-button {
+            position: absolute;
+            bottom: 100px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: #3B82F6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(7, 193, 96, 0.4);
+            cursor: pointer;
+        }
+
+        /* 记账页面样式 */
+        .add-modal {
+            background: #fff;
+            height: 100%;
+        }
+
+        .type-selector {
+            display: flex;
+            padding: 20px;
+            background: #fff;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .type-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            font-size: 16px;
+            color: #999;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .type-item.active {
+            color: #333;
+            font-weight: bold;
+            border-bottom-color: #3B82F6;
+        }
+
+        .amount-input {
+            padding: 40px 20px;
+            text-align: center;
+            background: #fff;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .amount-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .amount-currency {
+            font-size: 24px;
+            margin-right: 5px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 20px;
+        }
+
+        .category-grid-item {
+            text-align: center;
+            padding: 15px 5px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .category-grid-item.selected {
+            background: #f0f9f4;
+        }
+
+        .category-grid-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin: 0 auto 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+        }
+
+        .category-grid-name {
+            font-size: 12px;
+            color: #333;
+        }
+
+        .form-row {
+            padding: 15px 20px;
+            background: #fff;
+            border-top: 1px solid #e5e5e5;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-label {
+            font-size: 14px;
+            color: #333;
+            margin-right: 10px;
+            min-width: 60px;
+        }
+
+        .form-value {
+            flex: 1;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .save-button {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: #3B82F6;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* 统计页面样式 */
+        .period-selector {
+            display: flex;
+            background: #fff;
+            padding: 10px;
+            margin: 15px;
+            border-radius: 8px;
+        }
+
+        .period-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            font-size: 14px;
+            color: #999;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .period-item.active {
+            background: #3B82F6;
+            color: #fff;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 20px;
+            margin: 15px;
+            border-radius: 12px;
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .stat-chart {
+            height: 150px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+            gap: 10px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: #3B82F6;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+        }
+
+        .chart-bar.income {
+            background: #FA5151;
+        }
+
+        .chart-bar-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: #999;
+        }
+
+        .ranking-list {
+            background: #fff;
+            padding: 15px;
+            margin: 15px;
+            border-radius: 12px;
+        }
+
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+
+        .ranking-index {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #3B82F6;
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+        }
+
+        .ranking-item:nth-child(2) .ranking-index {
+            background: #FA5151;
+        }
+
+        .ranking-item:nth-child(3) .ranking-index {
+            background: #10AEFF;
+        }
+
+        .ranking-info {
+            flex: 1;
+        }
+
+        .ranking-name {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .ranking-amount {
+            font-size: 14px;
+            font-weight: bold;
+            color: #FA5151;
+        }
+
+        .ranking-percent {
+            font-size: 12px;
+            color: #999;
+            margin-left: 5px;
+        }
+
+        /* 个人中心样式 */
+        .user-header {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #fff;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #3B82F6;
+        }
+
+        .user-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .menu-list {
+            margin: 15px;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            margin-right: 12px;
+            background: #3B82F6;
+        }
+
+        .menu-text {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .menu-arrow {
+            width: 8px;
+            height: 8px;
+            border-right: 2px solid #ccc;
+            border-bottom: 2px solid #ccc;
+            transform: rotate(-45deg);
+        }
+
+        .screen-title {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>记账小程序 UI 界面原型</h1>
+
+        <div class="screens">
+            <!-- 首页 -->
+            <div>
+                <div class="phone-frame">
+                    <div class="phone-notch"></div>
+                    <div class="nav-bar">
+                        <span class="nav-title">记账</span>
+                    </div>
+                    <div class="screen-content">
+                        <div class="month-selector">
+                            <span>◀</span>
+                            <span class="month-text">2024年12月</span>
+                            <span>▶</span>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="summary-row">
+                                <div class="summary-item">
+                                    <div class="summary-label">收入</div>
+                                    <div class="summary-value">¥12,580</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">支出</div>
+                                    <div class="summary-value">¥8,650</div>
+                                </div>
+                            </div>
+                            <div style="text-align: center; margin-top: 10px;">
+                                <div class="summary-label">结余</div>
+                                <div class="summary-balance">¥3,930</div>
+                            </div>
+                        </div>
+
+                        <div class="transaction-list">
+                            <div class="transaction-date">今天</div>
+                            <div class="transaction-item">
+                                <div class="category-icon">🍔</div>
+                                <div class="transaction-info">
+                                    <div class="transaction-title">餐饮</div>
+                                    <div class="transaction-account">微信钱包</div>
+                                </div>
+                                <div class="transaction-amount expense">-¥38.00</div>
+                            </div>
+                            <div class="transaction-item">
+                                <div class="category-icon" style="background: #10AEFF;">🚇</div>
+                                <div class="transaction-info">
+                                    <div class="transaction-title">交通</div>
+                                    <div class="transaction-account">微信钱包</div>
+                                </div>
+                                <div class="transaction-amount expense">-¥5.00</div>
+                            </div>
+
+                            <div class="transaction-date">昨天</div>
+                            <div class="transaction-item">
+                                <div class="category-icon" style="background: #FA5151;">💰</div>
+                                <div class="transaction-info">
+                                    <div class="transaction-title">工资</div>
+                                    <div class="transaction-account">银行卡</div>
+                                </div>
+                                <div class="transaction-amount income">+¥8,000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="fab-button">+</div>
+
+                    <div class="tabbar">
+                        <div class="tab-item active">
+                            <div class="tab-icon"></div>
+                            <div class="tab-text">首页</div>
+                        </div>
+                        <div class="tab-item">
+                            <div class="tab-icon"></div>
+                            <div class="tab-text">统计</div>
+                        </div>
+                        <div class="tab-item">
+                            <div class="tab-icon"></div>
+                            <div class="tab-text">我的</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="screen-title">首页 - 账单列表</div>
+            </div>
+
+            <!-- 记账页面 -->
+            <div>
+                <div class="phone-frame">
+                    <div class="phone-notch"></div>
+                    <div class="nav-bar">
+                        <span class="nav-title">记一笔</span>
+                    </div>
+                    <div class="screen-content" style="background: #fff; padding-bottom: 60px;">
+                        <div class="type-selector">
+                            <div class="type-item">收入</div>
+                            <div class="type-item active">支出</div>
+                            <div class="type-item">转账</div>
+                        </div>
+
+                        <div class="amount-input">
+                            <span class="amount-currency">¥</span>
+                            <span class="amount-value">0.00</span>
+                        </div>
+
+                        <div class="category-grid">
+                            <div class="category-grid-item selected">
+                                <div class="category-grid-icon" style="background: #FF6B6B;">🍔</div>
+                                <div class="category-grid-name">餐饮</div>
+                            </div>
+                            <div class="category-grid-item">
+                                <div class="category-grid-icon" style="background: #4ECDC4;">🚇</div>
+                                <div class="category-grid-name">交通</div>
+                            </div>
+                            <div class="category-grid-item">
+                                <div class="category-grid-icon" style="background: #45B7D1;">🛒</div>
+                                <div class="category-grid-name">购物</div>
+                            </div>
+                            <div class="category-grid-item">
+                                <div class="category-grid-icon" style="background: #96CEB4;">🎮</div>
+                                <div class="category-grid-name">娱乐</div>
+                            </div>
+                            <div class="category-grid-item">
+                                <div class="category-grid-icon" style="background: #FFEAA7;">💊</div>
+                                <div class="category-grid-name">医疗</div>
+                            </div>
+                            <div class="category-grid-item">
+                                <div class="category-grid-icon" style="background: #DDA0DD;">📚</div>
+                                <div class="category-grid-name">教育</div>
+                            </div>
+                            <div class="category-grid-item">
+                                <div class="category-grid-icon" style="background: #98D8C8;">🏠</div>
+                                <div class="category-grid-name">住房</div>
+                            </div>
+                            <div class="category-grid-item">
+                                <div class="category-grid-icon" style="background: #F7DC6F;">📦</div>
+                                <div class="category-grid-name">其他</div>
+                            </div>
+                        </div>
+
+                        <div class="form-row" style="margin-top: 20px; border-top: 1px solid #e5e5e5;">
+                            <div class="form-label">账户</div>
+                            <div class="form-value">微信钱包 ▼</div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-label">日期</div>
+                            <div class="form-value">今天 ▼</div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-label">备注</div>
+                            <div class="form-value" style="color: #ccc;">点击添加备注...</div>
+                        </div>
+                    </div>
+
+                    <div class="save-button">保存</div>
+                </div>
+                <div class="screen-title">记账页面</div>
+            </div>
+
+            <!-- 统计页面 -->
+            <div>
+                <div class="phone-frame">
+                    <div class="phone-notch"></div>
+                    <div class="nav-bar">
+                        <span class="nav-title">统计分析</span>
+                    </div>
+                    <div class="screen-content">
+                        <div class="period-selector">
+                            <div class="period-item">日</div>
+                            <div class="period-item">周</div>
+                            <div class="period-item active">月</div>
+                            <div class="period-item">年</div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="summary-row">
+                                <div class="summary-item">
+                                    <div class="summary-label">总支出</div>
+                                    <div class="summary-value">¥8,650</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">总收入</div>
+                                    <div class="summary-value">¥12,580</div>
+                                </div>
+                            </div>
+                            <div style="text-align: center; margin-top: 10px;">
+                                <div class="summary-label">结余</div>
+                                <div class="summary-balance">¥3,930</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-title">收支趋势</div>
+                            <div class="stat-chart">
+                                <div class="chart-bar" style="height: 40%;">
+                                    <div class="chart-bar-label">1日</div>
+                                </div>
+                                <div class="chart-bar" style="height: 60%;">
+                                    <div class="chart-bar-label">5日</div>
+                                </div>
+                                <div class="chart-bar" style="height: 45%;">
+                                    <div class="chart-bar-label">10日</div>
+                                </div>
+                                <div class="chart-bar" style="height: 80%;">
+                                    <div class="chart-bar-label">15日</div>
+                                </div>
+                                <div class="chart-bar" style="height: 50%;">
+                                    <div class="chart-bar-label">20日</div>
+                                </div>
+                                <div class="chart-bar income" style="height: 70%;">
+                                    <div class="chart-bar-label">25日</div>
+                                </div>
+                                <div class="chart-bar" style="height: 55%;">
+                                    <div class="chart-bar-label">30日</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ranking-list">
+                            <div class="stat-title">分类排行</div>
+                            <div class="ranking-item">
+                                <div class="ranking-index">1</div>
+                                <div class="ranking-info">
+                                    <div class="ranking-name">🍔 餐饮</div>
+                                </div>
+                                <div>
+                                    <span class="ranking-amount">¥2,580</span>
+                                    <span class="ranking-percent">29.8%</span>
+                                </div>
+                            </div>
+                            <div class="ranking-item">
+                                <div class="ranking-index">2</div>
+                                <div class="ranking-info">
+                                    <div class="ranking-name">🏠 住房</div>
+                                </div>
+                                <div>
+                                    <span class="ranking-amount">¥2,000</span>
+                                    <span class="ranking-percent">23.1%</span>
+                                </div>
+                            </div>
+                            <div class="ranking-item">
+                                <div class="ranking-index">3</div>
+                                <div class="ranking-info">
+                                    <div class="ranking-name">🛒 购物</div>
+                                </div>
+                                <div>
+                                    <span class="ranking-amount">¥1,500</span>
+                                    <span class="ranking-percent">17.3%</span>
+                                </div>
+                            </div>
+                            <div class="ranking-item">
+                                <div class="ranking-index">4</div>
+                                <div class="ranking-info">
+                                    <div class="ranking-name">🚇 交通</div>
+                                </div>
+                                <div>
+                                    <span class="ranking-amount">¥800</span>
+                                    <span class="ranking-percent">9.2%</span>
+                                </div>
+                            </div>
+                            <div class="ranking-item">
+                                <div class="ranking-index">5</div>
+                                <div class="ranking-info">
+                                    <div class="ranking-name">🎮 娱乐</div>
+                                </div>
+                                <div>
+                                    <span class="ranking-amount">¥600</span>
+                                    <span class="ranking-percent">6.9%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tabbar">
+                        <div class="tab-item">
+                            <div class="tab-icon"></div>
+                            <div class="tab-text">首页</div>
+                        </div>
+                        <div class="tab-item active">
+                            <div class="tab-icon"></div>
+                            <div class="tab-text">统计</div>
+                        </div>
+                        <div class="tab-item">
+                            <div class="tab-icon"></div>
+                            <div class="tab-text">我的</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="screen-title">统计页面</div>
+            </div>
+
+            <!-- 个人中心 -->
+            <div>
+                <div class="phone-frame">
+                    <div class="phone-notch"></div>
+                    <div class="screen-content" style="padding-top: 0;">
+                        <div class="user-header">
+                            <div class="user-avatar">👤</div>
+                            <div class="user-name">张三</div>
+                        </div>
+
+                        <div class="menu-list">
+                            <div class="menu-item">
+                                <div class="menu-icon" style="background: #3B82F6;">📁</div>
+                                <div class="menu-text">分类管理</div>
+                                <div class="menu-arrow"></div>
+                            </div>
+                            <div class="menu-item">
+                                <div class="menu-icon" style="background: #10AEFF;">💳</div>
+                                <div class="menu-text">账户管理</div>
+                                <div class="menu-arrow"></div>
+                            </div>
+                            <div class="menu-item">
+                                <div class="menu-icon" style="background: #FA5151;">💰</div>
+                                <div class="menu-text">预算设置</div>
+                                <div class="menu-arrow"></div>
+                            </div>
+                            <div class="menu-item">
+                                <div class="menu-icon" style="background: #FFA502;">📊</div>
+                                <div class="menu-text">数据导出</div>
+                                <div class="menu-arrow"></div>
+                            </div>
+                        </div>
+
+                        <div class="menu-list">
+                            <div class="menu-item">
+                                <div class="menu-icon" style="background: #2ED573;">👤</div>
+                                <div class="menu-text">个人信息</div>
+                                <div class="menu-arrow"></div>
+                            </div>
+                            <div class="menu-item">
+                                <div class="menu-icon" style="background: #FF6B6B;">🔔</div>
+                                <div class="menu-text">提醒设置</div>
+                                <div class="menu-arrow"></div>
+                            </div>
+                            <div class="menu-item">
+                                <div class="menu-icon" style="background: #5F27CD;">☁️</div>
+                                <div class="menu-text">数据备份</div>
+                                <div class="menu-arrow"></div>
+                            </div>
+                            <div class="menu-item">
+                                <div class="menu-icon" style="background: #70A1FF;">⚙️</div>
+                                <div class="menu-text">设置</div>
+                                <div class="menu-arrow"></div>
+                            </div>
+                            <div class="menu-item">
+                                <div class="menu-icon" style="background: #CED6E0;">ℹ️</div>
+                                <div class="menu-text">关于我们</div>
+                                <div class="menu-arrow"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tabbar">
+                        <div class="tab-item">
+                            <div class="tab-icon"></div>
+                            <div class="tab-text">首页</div>
+                        </div>
+                        <div class="tab-item">
+                            <div class="tab-icon"></div>
+                            <div class="tab-text">统计</div>
+                        </div>
+                        <div class="tab-item active">
+                            <div class="tab-icon"></div>
+                            <div class="tab-text">我的</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="screen-title">个人中心</div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px; color: #666; font-size: 14px;">
+            <p>说明：以上为UI界面原型，实际开发时需根据设计稿调整细节</p>
+        </div>
+    </div>
+</body>
+</html>
